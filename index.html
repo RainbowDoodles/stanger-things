@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stranger Things — The Upside Down</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Special+Elite&display=swap');
+
+  :root {
+    --red: #c0392b;
+    --dark-red: #7b1a1a;
+    --blood: #8b0000;
+    --black: #050505;
+    --dark: #0a0a0a;
+    --dim: #111;
+    --flicker: #e8c97a;
+    --white: #f0ece0;
+    --muted: #888;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'Special Elite', cursive;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.35;
+  }
+
+  /* HERO */
+  #hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: radial-gradient(ellipse at center, #1a0505 0%, #050505 70%);
+  }
+
+  .particles { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .particle {
+    position: absolute;
+    border-radius: 50%;
+    background: var(--red);
+    opacity: 0;
+    animation: drift linear infinite;
+  }
+  @keyframes drift {
+    0%   { transform: translateY(100vh) scale(0); opacity: 0; }
+    10%  { opacity: 0.6; }
+    90%  { opacity: 0.3; }
+    100% { transform: translateY(-10vh) scale(1.5); opacity: 0; }
+  }
+
+  .title-wrap { position: relative; z-index: 2; text-align: center; animation: fadeUp 1.2s ease both; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(40px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .lights-strip { display: flex; gap: 0.6rem; flex-wrap: wrap; justify-content: center; margin-bottom: 1.5rem; }
+  .bulb {
+    width: 14px; height: 14px; border-radius: 50%;
+    animation: bulbFlicker var(--dur, 1.5s) ease-in-out infinite var(--delay, 0s) alternate;
+  }
+  @keyframes bulbFlicker {
+    0%, 100% { opacity: 1; box-shadow: 0 0 6px var(--c), 0 0 12px var(--c); }
+    50%       { opacity: 0.4; box-shadow: none; }
+  }
+
+  .main-title {
+    font-family: 'Libre Baskerville', serif;
+    font-size: clamp(3rem, 10vw, 9rem);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--red);
+    text-shadow: 0 0 20px #c0392b88, 0 0 60px #c0392b44, 3px 3px 0 var(--blood);
+    line-height: 1;
+    animation: titleFlicker 8s ease-in-out infinite;
+  }
+  @keyframes titleFlicker {
+    0%, 92%, 96%, 100% { opacity: 1; }
+    93% { opacity: 0.85; }
+    95% { opacity: 0.95; }
+  }
+
+  .subtitle {
+    font-size: clamp(0.7rem, 2vw, 1rem);
+    letter-spacing: 0.5em;
+    color: var(--flicker);
+    margin-top: 0.5rem;
+    text-transform: uppercase;
+    animation: subtitleGlow 3s ease-in-out infinite alternate;
+  }
+  @keyframes subtitleGlow {
+    from { text-shadow: 0 0 8px #e8c97a88; }
+    to   { text-shadow: 0 0 20px #e8c97acc; }
+  }
+
+  .scroll-hint {
+    position: absolute; bottom: 2rem;
+    font-size: 0.75rem; letter-spacing: 0.3em; color: var(--muted);
+    text-transform: uppercase; animation: bounce 2s ease-in-out infinite;
+  }
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50%       { transform: translateY(8px); }
+  }
+
+  /* NAV */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(5,5,5,0.96); backdrop-filter: blur(8px);
+    border-bottom: 1px solid #c0392b33;
+    display: flex; justify-content: center;
+  }
+  nav button {
+    background: none; border: none; color: var(--muted);
+    font-family: 'Special Elite', cursive; font-size: 0.8rem;
+    letter-spacing: 0.25em; text-transform: uppercase;
+    padding: 1rem 1.8rem; cursor: pointer;
+    border-bottom: 2px solid transparent; transition: color 0.3s, border-bottom-color 0.3s;
+  }
+  nav button:hover, nav button.active { color: var(--red); border-bottom-color: var(--red); }
+
+  /* SECTIONS */
+  section { display: none; min-height: 80vh; padding: 4rem 2rem; max-width: 1100px; margin: 0 auto; animation: fadeUp 0.5s ease both; }
+  section.visible { display: block; }
+
+  .section-label { font-size: 0.65rem; letter-spacing: 0.5em; color: var(--red); text-transform: uppercase; margin-bottom: 0.5rem; }
+  .section-heading { font-family: 'Libre Baskerville', serif; font-size: clamp(2rem, 5vw, 3.5rem); margin-bottom: 2.5rem; line-height: 1.1; }
+
+  /* CHARACTERS */
+  .characters-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 1.5rem; }
+  .char-card {
+    background: var(--dim); border: 1px solid #222; padding: 1.5rem 1rem;
+    text-align: center; cursor: pointer;
+    transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+    position: relative; overflow: hidden;
+  }
+  .char-card::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, transparent 60%, var(--dark-red) 200%);
+    opacity: 0; transition: opacity 0.4s;
+  }
+  .char-card:hover { transform: translateY(-6px); border-color: var(--red); box-shadow: 0 0 24px #c0392b44; }
+  .char-card:hover::before { opacity: 1; }
+  .char-avatar {
+    width: 70px; height: 70px; border-radius: 50%; margin: 0 auto 1rem;
+    display: flex; align-items: center; justify-content: center; font-size: 2rem;
+    border: 2px solid #333; transition: border-color 0.3s;
+  }
+  .char-card:hover .char-avatar { border-color: var(--red); }
+  .char-name { font-family: 'Libre Baskerville', serif; font-size: 1rem; margin-bottom: 0.3rem; }
+  .char-role { font-size: 0.65rem; letter-spacing: 0.2em; color: var(--muted); text-transform: uppercase; }
+  .char-bio { display: none; margin-top: 0.8rem; font-size: 0.75rem; color: #bbb; line-height: 1.6; text-align: left; }
+  .char-card.expanded .char-bio { display: block; }
+
+  /* SEASONS */
+  .seasons-list { display: flex; flex-direction: column; gap: 1.5rem; }
+  .season-card {
+    background: var(--dim); border-left: 3px solid var(--red); padding: 1.5rem 2rem;
+    cursor: pointer; transition: background 0.3s, box-shadow 0.3s; position: relative;
+  }
+  .season-card:hover { background: #181818; box-shadow: -4px 0 20px #c0392b44; }
+  .season-num { font-size: 0.65rem; letter-spacing: 0.4em; color: var(--red); text-transform: uppercase; margin-bottom: 0.3rem; }
+  .season-title { font-family: 'Libre Baskerville', serif; font-size: 1.4rem; margin-bottom: 0.5rem; }
+  .season-year { font-size: 0.7rem; color: var(--muted); letter-spacing: 0.2em; }
+  .season-desc { display: none; margin-top: 1rem; font-size: 0.85rem; color: #bbb; line-height: 1.8; border-top: 1px solid #222; padding-top: 1rem; }
+  .season-card.open .season-desc { display: block; }
+  .season-arrow { position: absolute; right: 1.5rem; top: 1.5rem; color: var(--red); transition: transform 0.3s; }
+  .season-card.open .season-arrow { transform: rotate(90deg); }
+
+  /* MONSTERS */
+  .monsters-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 2rem; }
+  .monster-card {
+    background: linear-gradient(135deg, #0a0a0a, #110a1a); border: 1px solid #1a1a2e;
+    padding: 2rem; position: relative; overflow: hidden;
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+  .monster-card::after {
+    content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, transparent, var(--red), transparent);
+    opacity: 0; transition: opacity 0.4s;
+  }
+  .monster-card:hover { transform: translateY(-4px); box-shadow: 0 8px 40px #c0392b22; }
+  .monster-card:hover::after { opacity: 1; }
+  .monster-icon { font-size: 3rem; margin-bottom: 1rem; }
+  .monster-name { font-family: 'Libre Baskerville', serif; font-size: 1.3rem; color: var(--red); margin-bottom: 0.5rem; }
+  .monster-threat { display: inline-block; font-size: 0.6rem; letter-spacing: 0.3em; color: var(--flicker); border: 1px solid var(--flicker); padding: 0.2rem 0.6rem; margin-bottom: 0.8rem; text-transform: uppercase; }
+  .monster-desc { font-size: 0.8rem; color: #aaa; line-height: 1.8; }
+
+  /* TRIVIA */
+  .trivia-wrap { max-width: 640px; margin: 0 auto; }
+  .trivia-score { font-family: 'Libre Baskerville', serif; font-size: 1.5rem; color: var(--flicker); margin-bottom: 1rem; }
+  .trivia-q { background: var(--dim); border: 1px solid #222; padding: 2rem; }
+  .q-num { font-size: 0.65rem; letter-spacing: 0.4em; color: var(--red); margin-bottom: 0.5rem; text-transform: uppercase; }
+  .q-text { font-family: 'Libre Baskerville', serif; font-size: 1.1rem; margin-bottom: 1.5rem; line-height: 1.6; }
+  .options { display: flex; flex-direction: column; gap: 0.6rem; }
+  .option-btn {
+    background: #111; border: 1px solid #333; color: var(--white);
+    font-family: 'Special Elite', cursive; font-size: 0.85rem;
+    padding: 0.8rem 1.2rem; text-align: left; cursor: pointer;
+    transition: border-color 0.2s, background 0.2s; letter-spacing: 0.05em;
+  }
+  .option-btn:hover:not(:disabled) { border-color: var(--red); background: #1a0a0a; }
+  .option-btn.correct { border-color: #27ae60; background: #0a1a0a; color: #2ecc71; }
+  .option-btn.wrong   { border-color: var(--red); background: #1a0505; color: var(--red); }
+  .trivia-feedback { margin-top: 1rem; font-size: 0.8rem; color: var(--muted); min-height: 1.2em; }
+  .btn-next, .btn-restart {
+    font-family: 'Special Elite', cursive; font-size: 0.8rem; letter-spacing: 0.3em;
+    text-transform: uppercase; padding: 0.8rem 2rem; cursor: pointer; margin-top: 1rem;
+    display: none; transition: background 0.2s, box-shadow 0.2s;
+  }
+  .btn-next { background: var(--red); border: none; color: var(--white); }
+  .btn-next:hover { background: var(--dark-red); box-shadow: 0 0 20px #c0392b66; }
+  .btn-restart { background: none; border: 1px solid var(--red); color: var(--red); margin-left: 1rem; }
+  .btn-restart:hover { background: #1a0505; }
+  .btn-next.show, .btn-restart.show { display: inline-block; }
+
+  footer { text-align: center; padding: 3rem 1rem; border-top: 1px solid #1a1a1a; font-size: 0.65rem; color: #444; letter-spacing: 0.3em; text-transform: uppercase; }
+
+  @media (max-width: 600px) {
+    nav button { padding: 0.8rem 1rem; font-size: 0.65rem; }
+    section { padding: 3rem 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<div id="hero">
+  <div class="particles" id="particles"></div>
+  <div class="title-wrap">
+    <div class="lights-strip" id="heroLights"></div>
+    <h1 class="main-title">STRANGER<br>THINGS</h1>
+    <p class="subtitle">The Upside Down Awaits</p>
+  </div>
+  <span class="scroll-hint">&#9660; explore &#9660;</span>
+</div>
+
+<nav>
+  <button class="active" onclick="show('characters', this)">Characters</button>
+  <button onclick="show('seasons', this)">Seasons</button>
+  <button onclick="show('monsters', this)">Monsters</button>
+  <button onclick="show('trivia', this)">Trivia</button>
+</nav>
+
+<section id="characters" class="visible">
+  <p class="section-label">Hawkins, Indiana</p>
+  <h2 class="section-heading">The Party &amp; Beyond</h2>
+  <div class="characters-grid" id="charGrid"></div>
+</section>
+
+<section id="seasons">
+  <p class="section-label">1983 &mdash; Present</p>
+  <h2 class="section-heading">Into the Unknown</h2>
+  <div class="seasons-list" id="seasonsList"></div>
+</section>
+
+<section id="monsters">
+  <p class="section-label">From the Upside Down</p>
+  <h2 class="section-heading">Creatures of Darkness</h2>
+  <div class="monsters-grid" id="monstersGrid"></div>
+</section>
+
+<section id="trivia">
+  <p class="section-label">Test Your Knowledge</p>
+  <h2 class="section-heading">Trivia Challenge</h2>
+  <div class="trivia-wrap">
+    <div class="trivia-score" id="scoreDisplay">Score: 0 / 0</div>
+    <div class="trivia-q" id="triviaBox"></div>
+    <button class="btn-next" id="nextBtn" onclick="nextQ()">Next Question &#9654;</button>
+    <button class="btn-restart" id="restartBtn" onclick="restartTrivia()">Play Again</button>
+  </div>
+</section>
+
+<footer>Stranger Things Fan App &mdash; For the love of Hawkins &mdash; Not affiliated with Netflix</footer>
+
+<script>
+const characters = [
+  { emoji:'👧', name:'Eleven', role:'The Psychic', bg:'#2d0a0a', bio:'A girl with telekinetic and psychic powers who escaped from Hawkins Lab. Her real name is Jane Hopper. She is the key to closing the Gate and defeating creatures of the Upside Down.' },
+  { emoji:'🧢', name:'Mike Wheeler', role:'The Heart', bg:'#0a1a2d', bio:'The passionate leader of the party who never gives up on his friends. He fell in love with Eleven the moment they met and has fought beside her ever since.' },
+  { emoji:'🎲', name:'Dustin Henderson', role:'The Brain', bg:'#0a2d1a', bio:'The wisecracking genius of the group. His scientific knowledge has saved the party more than once. He also befriended Dart — a baby Demogorgon he thought was a polliwog.' },
+  { emoji:'🏀', name:'Lucas Sinclair', role:'The Realist', bg:'#1a2d0a', bio:'The pragmatic skeptic who always questions the plan but is always there when it matters. He wields a slingshot with deadly accuracy and keeps the group grounded.' },
+  { emoji:'🌲', name:'Will Byers', role:'The Lost Boy', bg:'#0a0a2d', bio:'His disappearance into the Upside Down started everything. Will has a deep psychic connection to the shadow dimension and the Mind Flayer that he struggles to overcome.' },
+  { emoji:'🎸', name:'Max Mayfield', role:'The Rebel', bg:'#2d1a0a', bio:'The tough red-haired newcomer from California who becomes an essential member of the party. She\'s brave, resourceful, and Kate Bush\'s biggest fan when it matters most.' },
+  { emoji:'👮', name:'Jim Hopper', role:'The Chief', bg:'#1a0a0a', bio:'Hawkins\' chief of police and Eleven\'s adoptive father. Gruff but deeply caring, Hopper sacrifices everything to protect those he loves — and survived a Soviet gulag to prove it.' },
+  { emoji:'👩', name:'Joyce Byers', role:'The Mother', bg:'#1a0a1a', bio:'Will\'s fiercely determined mother who communicated with her son through Christmas lights. She kept believing when nobody else did, and uncovered a Soviet conspiracy.' },
+  { emoji:'💈', name:'Steve Harrington', role:'The Babysitter', bg:'#0a1a1a', bio:'Started as the popular jock but became one of the group\'s greatest protectors. Armed with a nail bat and an unlikely heart of gold. His hair is impeccable.' },
+  { emoji:'🔬', name:'Robin Buckley', role:'The Clever One', bg:'#0a1a0a', bio:'A witty sharp-tongued genius who cracked a Soviet code in hours. She and Steve form one of the show\'s best friendships, full of banter and genuine mutual respect.' },
+  { emoji:'🔥', name:'Billy Hargrove', role:'The Antagonist', bg:'#2d0a0a', bio:'Max\'s intimidating stepbrother who becomes the Mind Flayer\'s host in Season 3. Beneath the menace lies a tragic backstory of abuse and a longing for love.' },
+  { emoji:'🧙', name:'Eddie Munson', role:'The Dungeon Master', bg:'#1a0a2d', bio:'Season 4\'s beloved metalhead and D&D master who died a hero in the Upside Down while shredding Metallica\'s Master of Puppets on a haunted guitar.' },
+];
+
+const seasons = [
+  { num:'Season 01', title:'The Vanishing of Will Byers', year:'2016', desc:'When 12-year-old Will Byers vanishes, the town of Hawkins, Indiana is turned upside down. His friends discover Eleven, a girl with psychic powers. A creature called the Demogorgon stalks the town while Joyce communicates with Will through Christmas lights. The Gate — a portal to the Upside Down — is discovered.' },
+  { num:'Season 02', title:'The Mind Flayer', year:'2017', desc:'Will is rescued but something dark followed him home. A massive shadow creature — the Mind Flayer — reaches out from the Upside Down and possesses Will. Eleven, living in secret with Hopper, explores her past at Hawkins Lab. The Gate must be closed before the shadow monster can consume everything.' },
+  { num:'Season 03', title:'The Battle of Starcourt', year:'2019', desc:'It\'s 1985 and the Soviets are secretly building a machine under Starcourt Mall to reopen the Gate. The Mind Flayer builds a new flesh host. The gang fights on two fronts: a thrilling mall siege and a desperate Soviet lab infiltration. Hopper is lost — but not dead.' },
+  { num:'Season 04', title:'Vecna\'s Curse', year:'2022', desc:'The darkest season yet. Hawkins is terrorized by Vecna — revealed to be Henry Creel, the first child at Hawkins Lab and architect of the hive mind. Eleven must reclaim her powers. The gang splits across California, Hawkins, and Russia. The finale tears four massive Gates open under Hawkins.' },
+  { num:'Season 05', title:'The Final Chapter', year:'TBA', desc:'The final battle for Hawkins — and the world — is coming. The Upside Down threatens to consume everything. The full extent of Vecna\'s plan will be revealed, and the party must face their greatest challenge yet in what promises to be an epic conclusion to the saga.' },
+];
+
+const monsters = [
+  { icon:'🌹', name:'The Demogorgon', threat:'THREAT LEVEL: EXTREME', desc:'A bipedal predator from the Upside Down with a petal-like face lined with rows of teeth. It hunts by sensing blood and can phase between dimensions. Its arrival in Hawkins marks the beginning of everything.' },
+  { icon:'🕷️', name:'The Mind Flayer', threat:'THREAT LEVEL: APOCALYPTIC', desc:'An ancient shadow entity of colossal intelligence that controls a hive mind across the Upside Down. It possesses hosts and bends them to its will. Its ultimate goal: to consume all life in our dimension.' },
+  { icon:'🐍', name:'The Demodogs', threat:'THREAT LEVEL: HIGH', desc:'Pack-hunting creatures that are adolescent Demogorgons. They move fast, travel in swarms, and are utterly loyal to the Mind Flayer\'s hive mind. Dustin\'s pet Dart was one of these.' },
+  { icon:'🦇', name:'The Demobats', threat:'THREAT LEVEL: HIGH', desc:'Bat-like creatures that swarm in massive flocks in the Upside Down. They defend the Gate and Vecna\'s territory aggressively, capable of overwhelming humans in seconds with sheer numbers.' },
+  { icon:'🌑', name:'Vecna / Henry Creel', threat:'THREAT LEVEL: APOCALYPTIC', desc:'The true orchestrator of all evil. Henry Creel — aka One — created the hive mind, commands every creature, and has been manipulating events from the very beginning. The most terrifying villain of the series.' },
+  { icon:'🐾', name:'The Demogorgon Pack', threat:'THREAT LEVEL: EXTREME', desc:'Full-grown Demogorgons encountered in a Soviet prison in Season 4. They demonstrate the creatures\' raw pack-hunting instincts without hive mind control — primal, territorial, and lethal.' },
+];
+
+const trivia = [
+  { q:"What is Eleven's real name?", opts:["Sara","Jane","Ellie","Elle"], ans:1, exp:"Eleven's real name is Jane Hopper — born Jane Ives, later adopted by Chief Hopper." },
+  { q:"What do the kids call the parallel dimension?", opts:["Shadow Realm","The Dark Zone","The Upside Down","The Underneath"], ans:2, exp:"They call it 'The Upside Down' — a decayed mirror of Hawkins filled with toxic spores and darkness." },
+  { q:"What song does Max use to escape Vecna's curse in Season 4?", opts:["Eye of the Tiger","Running Up That Hill","Don't Stop Believin'","Material Girl"], ans:1, exp:"Kate Bush's 'Running Up That Hill' breaks Vecna's hold on Max — one of the show's most iconic moments." },
+  { q:"What board game do the kids use to describe their adventures?", opts:["Risk","Monopoly","Dungeons & Dragons","Chess"], ans:2, exp:"Dungeons & Dragons! They use D&D monster names like Demogorgon and Mind Flayer to describe creatures they encounter." },
+  { q:"What is the name of Dustin's pet baby Demogorgon?", opts:["Dexter","Dart","Spike","Shadow"], ans:1, exp:"Dustin named his pet Dart — short for D'Artagnan. He thought it was a polliwog before it started eating cats." },
+  { q:"What song does Eddie Munson play in the Upside Down in Season 4?", opts:["Enter Sandman","Highway to Hell","Master of Puppets","Paranoid"], ans:2, exp:"Eddie shreds Metallica's 'Master of Puppets' to distract the demobats — a legendary, heartbreaking scene." },
+  { q:"Where was Hopper imprisoned in Season 4?", opts:["A Hawkins bunker","A Soviet gulag in Kamchatka","The Upside Down","An Alaska military base"], ans:1, exp:"Hopper was secretly alive and imprisoned in a Soviet labor camp in Kamchatka, Russia." },
+  { q:"What is Henry Creel's experiment number at Hawkins Lab?", opts:["Zero","One","Two","Six"], ans:1, exp:"Henry Creel was designated 'One' — the first child experiment at Hawkins Lab and the origin of all evil." },
+];
+
+// Render characters
+const grid = document.getElementById('charGrid');
+characters.forEach(c => {
+  const card = document.createElement('div');
+  card.className = 'char-card';
+  card.innerHTML = `<div class="char-avatar" style="background:${c.bg}">${c.emoji}</div><div class="char-name">${c.name}</div><div class="char-role">${c.role}</div><div class="char-bio">${c.bio}</div>`;
+  card.onclick = () => card.classList.toggle('expanded');
+  grid.appendChild(card);
+});
+
+// Render seasons
+const sl = document.getElementById('seasonsList');
+seasons.forEach(s => {
+  const card = document.createElement('div');
+  card.className = 'season-card';
+  card.innerHTML = `<span class="season-arrow">&#9654;</span><div class="season-num">${s.num}</div><div class="season-title">${s.title}</div><div class="season-year">${s.year}</div><div class="season-desc">${s.desc}</div>`;
+  card.onclick = () => card.classList.toggle('open');
+  sl.appendChild(card);
+});
+
+// Render monsters
+const mg = document.getElementById('monstersGrid');
+monsters.forEach(m => {
+  const card = document.createElement('div');
+  card.className = 'monster-card';
+  card.innerHTML = `<div class="monster-icon">${m.icon}</div><div class="monster-name">${m.name}</div><div class="monster-threat">${m.threat}</div><div class="monster-desc">${m.desc}</div>`;
+  mg.appendChild(card);
+});
+
+// Trivia
+let qi = 0, score = 0, answered = false;
+const shuffled = [...trivia].sort(() => Math.random() - 0.5);
+
+function renderQ() {
+  answered = false;
+  const q = shuffled[qi];
+  document.getElementById('triviaBox').innerHTML = `
+    <div class="q-num">Question ${qi + 1} of ${shuffled.length}</div>
+    <div class="q-text">${q.q}</div>
+    <div class="options">${q.opts.map((o,i) => `<button class="option-btn" onclick="pick(${i})">${o}</button>`).join('')}</div>
+    <div class="trivia-feedback" id="feedback"></div>`;
+  document.getElementById('nextBtn').classList.remove('show');
+  document.getElementById('restartBtn').classList.remove('show');
+  updateScore();
+}
+
+function pick(i) {
+  if (answered) return;
+  answered = true;
+  const q = shuffled[qi];
+  document.querySelectorAll('.option-btn').forEach((b, idx) => {
+    b.disabled = true;
+    if (idx === q.ans) b.classList.add('correct');
+    else if (idx === i) b.classList.add('wrong');
+  });
+  if (i === q.ans) { score++; document.getElementById('feedback').textContent = '✓ Correct! ' + q.exp; }
+  else { document.getElementById('feedback').textContent = '✗ ' + q.exp; }
+  updateScore();
+  if (qi < shuffled.length - 1) document.getElementById('nextBtn').classList.add('show');
+  else document.getElementById('restartBtn').classList.add('show');
+}
+
+function nextQ() { qi++; renderQ(); }
+function restartTrivia() { qi = 0; score = 0; shuffled.sort(() => Math.random() - 0.5); renderQ(); }
+function updateScore() { document.getElementById('scoreDisplay').textContent = `Score: ${score} / ${qi + (answered ? 1 : 0)}`; }
+renderQ();
+
+// Nav
+function show(id, btn) {
+  document.querySelectorAll('section').forEach(s => s.classList.remove('visible'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('visible');
+  btn.classList.add('active');
+}
+
+// Particles
+const pc = document.getElementById('particles');
+for (let i = 0; i < 40; i++) {
+  const p = document.createElement('div');
+  p.className = 'particle';
+  const size = Math.random() * 4 + 1;
+  p.style.cssText = `width:${size}px;height:${size}px;left:${Math.random()*100}%;animation-duration:${Math.random()*8+5}s;animation-delay:${Math.random()*8}s;`;
+  pc.appendChild(p);
+}
+
+// Lights
+const colors = ['#e74c3c','#f39c12','#2ecc71','#3498db','#9b59b6','#e8c97a','#1abc9c','#e67e22'];
+const hl = document.getElementById('heroLights');
+for (let i = 0; i < 24; i++) {
+  const b = document.createElement('div');
+  b.className = 'bulb';
+  const c = colors[i % colors.length];
+  b.style.setProperty('--c', c);
+  b.style.background = c;
+  b.style.setProperty('--dur', (Math.random()*2+0.8)+'s');
+  b.style.setProperty('--delay', (Math.random()*2)+'s');
+  hl.appendChild(b);
+}
+</script>
+</body>
+</html><!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stranger Things — The Upside Down</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Special+Elite&display=swap');
+
+  :root {
+    --red: #c0392b;
+    --dark-red: #7b1a1a;
+    --blood: #8b0000;
+    --black: #050505;
+    --dark: #0a0a0a;
+    --dim: #111;
+    --flicker: #e8c97a;
+    --white: #f0ece0;
+    --muted: #888;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'Special Elite', cursive;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.35;
+  }
+
+  /* HERO */
+  #hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: radial-gradient(ellipse at center, #1a0505 0%, #050505 70%);
+  }
+
+  .particles { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .particle {
+    position: absolute;
+    border-radius: 50%;
+    background: var(--red);
+    opacity: 0;
+    animation: drift linear infinite;
+  }
+  @keyframes drift {
+    0%   { transform: translateY(100vh) scale(0); opacity: 0; }
+    10%  { opacity: 0.6; }
+    90%  { opacity: 0.3; }
+    100% { transform: translateY(-10vh) scale(1.5); opacity: 0; }
+  }
+
+  .title-wrap { position: relative; z-index: 2; text-align: center; animation: fadeUp 1.2s ease both; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(40px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .lights-strip { display: flex; gap: 0.6rem; flex-wrap: wrap; justify-content: center; margin-bottom: 1.5rem; }
+  .bulb {
+    width: 14px; height: 14px; border-radius: 50%;
+    animation: bulbFlicker var(--dur, 1.5s) ease-in-out infinite var(--delay, 0s) alternate;
+  }
+  @keyframes bulbFlicker {
+    0%, 100% { opacity: 1; box-shadow: 0 0 6px var(--c), 0 0 12px var(--c); }
+    50%       { opacity: 0.4; box-shadow: none; }
+  }
+
+  .main-title {
+    font-family: 'Libre Baskerville', serif;
+    font-size: clamp(3rem, 10vw, 9rem);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--red);
+    text-shadow: 0 0 20px #c0392b88, 0 0 60px #c0392b44, 3px 3px 0 var(--blood);
+    line-height: 1;
+    animation: titleFlicker 8s ease-in-out infinite;
+  }
+  @keyframes titleFlicker {
+    0%, 92%, 96%, 100% { opacity: 1; }
+    93% { opacity: 0.85; }
+    95% { opacity: 0.95; }
+  }
+
+  .subtitle {
+    font-size: clamp(0.7rem, 2vw, 1rem);
+    letter-spacing: 0.5em;
+    color: var(--flicker);
+    margin-top: 0.5rem;
+    text-transform: uppercase;
+    animation: subtitleGlow 3s ease-in-out infinite alternate;
+  }
+  @keyframes subtitleGlow {
+    from { text-shadow: 0 0 8px #e8c97a88; }
+    to   { text-shadow: 0 0 20px #e8c97acc; }
+  }
+
+  .scroll-hint {
+    position: absolute; bottom: 2rem;
+    font-size: 0.75rem; letter-spacing: 0.3em; color: var(--muted);
+    text-transform: uppercase; animation: bounce 2s ease-in-out infinite;
+  }
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50%       { transform: translateY(8px); }
+  }
+
+  /* NAV */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(5,5,5,0.96); backdrop-filter: blur(8px);
+    border-bottom: 1px solid #c0392b33;
+    display: flex; justify-content: center;
+  }
+  nav button {
+    background: none; border: none; color: var(--muted);
+    font-family: 'Special Elite', cursive; font-size: 0.8rem;
+    letter-spacing: 0.25em; text-transform: uppercase;
+    padding: 1rem 1.8rem; cursor: pointer;
+    border-bottom: 2px solid transparent; transition: color 0.3s, border-bottom-color 0.3s;
+  }
+  nav button:hover, nav button.active { color: var(--red); border-bottom-color: var(--red); }
+
+  /* SECTIONS */
+  section { display: none; min-height: 80vh; padding: 4rem 2rem; max-width: 1100px; margin: 0 auto; animation: fadeUp 0.5s ease both; }
+  section.visible { display: block; }
+
+  .section-label { font-size: 0.65rem; letter-spacing: 0.5em; color: var(--red); text-transform: uppercase; margin-bottom: 0.5rem; }
+  .section-heading { font-family: 'Libre Baskerville', serif; font-size: clamp(2rem, 5vw, 3.5rem); margin-bottom: 2.5rem; line-height: 1.1; }
+
+  /* CHARACTERS */
+  .characters-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 1.5rem; }
+  .char-card {
+    background: var(--dim); border: 1px solid #222; padding: 1.5rem 1rem;
+    text-align: center; cursor: pointer;
+    transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+    position: relative; overflow: hidden;
+  }
+  .char-card::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, transparent 60%, var(--dark-red) 200%);
+    opacity: 0; transition: opacity 0.4s;
+  }
+  .char-card:hover { transform: translateY(-6px); border-color: var(--red); box-shadow: 0 0 24px #c0392b44; }
+  .char-card:hover::before { opacity: 1; }
+  .char-avatar {
+    width: 70px; height: 70px; border-radius: 50%; margin: 0 auto 1rem;
+    display: flex; align-items: center; justify-content: center; font-size: 2rem;
+    border: 2px solid #333; transition: border-color 0.3s;
+  }
+  .char-card:hover .char-avatar { border-color: var(--red); }
+  .char-name { font-family: 'Libre Baskerville', serif; font-size: 1rem; margin-bottom: 0.3rem; }
+  .char-role { font-size: 0.65rem; letter-spacing: 0.2em; color: var(--muted); text-transform: uppercase; }
+  .char-bio { display: none; margin-top: 0.8rem; font-size: 0.75rem; color: #bbb; line-height: 1.6; text-align: left; }
+  .char-card.expanded .char-bio { display: block; }
+
+  /* SEASONS */
+  .seasons-list { display: flex; flex-direction: column; gap: 1.5rem; }
+  .season-card {
+    background: var(--dim); border-left: 3px solid var(--red); padding: 1.5rem 2rem;
+    cursor: pointer; transition: background 0.3s, box-shadow 0.3s; position: relative;
+  }
+  .season-card:hover { background: #181818; box-shadow: -4px 0 20px #c0392b44; }
+  .season-num { font-size: 0.65rem; letter-spacing: 0.4em; color: var(--red); text-transform: uppercase; margin-bottom: 0.3rem; }
+  .season-title { font-family: 'Libre Baskerville', serif; font-size: 1.4rem; margin-bottom: 0.5rem; }
+  .season-year { font-size: 0.7rem; color: var(--muted); letter-spacing: 0.2em; }
+  .season-desc { display: none; margin-top: 1rem; font-size: 0.85rem; color: #bbb; line-height: 1.8; border-top: 1px solid #222; padding-top: 1rem; }
+  .season-card.open .season-desc { display: block; }
+  .season-arrow { position: absolute; right: 1.5rem; top: 1.5rem; color: var(--red); transition: transform 0.3s; }
+  .season-card.open .season-arrow { transform: rotate(90deg); }
+
+  /* MONSTERS */
+  .monsters-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 2rem; }
+  .monster-card {
+    background: linear-gradient(135deg, #0a0a0a, #110a1a); border: 1px solid #1a1a2e;
+    padding: 2rem; position: relative; overflow: hidden;
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+  .monster-card::after {
+    content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, transparent, var(--red), transparent);
+    opacity: 0; transition: opacity 0.4s;
+  }
+  .monster-card:hover { transform: translateY(-4px); box-shadow: 0 8px 40px #c0392b22; }
+  .monster-card:hover::after { opacity: 1; }
+  .monster-icon { font-size: 3rem; margin-bottom: 1rem; }
+  .monster-name { font-family: 'Libre Baskerville', serif; font-size: 1.3rem; color: var(--red); margin-bottom: 0.5rem; }
+  .monster-threat { display: inline-block; font-size: 0.6rem; letter-spacing: 0.3em; color: var(--flicker); border: 1px solid var(--flicker); padding: 0.2rem 0.6rem; margin-bottom: 0.8rem; text-transform: uppercase; }
+  .monster-desc { font-size: 0.8rem; color: #aaa; line-height: 1.8; }
+
+  /* TRIVIA */
+  .trivia-wrap { max-width: 640px; margin: 0 auto; }
+  .trivia-score { font-family: 'Libre Baskerville', serif; font-size: 1.5rem; color: var(--flicker); margin-bottom: 1rem; }
+  .trivia-q { background: var(--dim); border: 1px solid #222; padding: 2rem; }
+  .q-num { font-size: 0.65rem; letter-spacing: 0.4em; color: var(--red); margin-bottom: 0.5rem; text-transform: uppercase; }
+  .q-text { font-family: 'Libre Baskerville', serif; font-size: 1.1rem; margin-bottom: 1.5rem; line-height: 1.6; }
+  .options { display: flex; flex-direction: column; gap: 0.6rem; }
+  .option-btn {
+    background: #111; border: 1px solid #333; color: var(--white);
+    font-family: 'Special Elite', cursive; font-size: 0.85rem;
+    padding: 0.8rem 1.2rem; text-align: left; cursor: pointer;
+    transition: border-color 0.2s, background 0.2s; letter-spacing: 0.05em;
+  }
+  .option-btn:hover:not(:disabled) { border-color: var(--red); background: #1a0a0a; }
+  .option-btn.correct { border-color: #27ae60; background: #0a1a0a; color: #2ecc71; }
+  .option-btn.wrong   { border-color: var(--red); background: #1a0505; color: var(--red); }
+  .trivia-feedback { margin-top: 1rem; font-size: 0.8rem; color: var(--muted); min-height: 1.2em; }
+  .btn-next, .btn-restart {
+    font-family: 'Special Elite', cursive; font-size: 0.8rem; letter-spacing: 0.3em;
+    text-transform: uppercase; padding: 0.8rem 2rem; cursor: pointer; margin-top: 1rem;
+    display: none; transition: background 0.2s, box-shadow 0.2s;
+  }
+  .btn-next { background: var(--red); border: none; color: var(--white); }
+  .btn-next:hover { background: var(--dark-red); box-shadow: 0 0 20px #c0392b66; }
+  .btn-restart { background: none; border: 1px solid var(--red); color: var(--red); margin-left: 1rem; }
+  .btn-restart:hover { background: #1a0505; }
+  .btn-next.show, .btn-restart.show { display: inline-block; }
+
+  footer { text-align: center; padding: 3rem 1rem; border-top: 1px solid #1a1a1a; font-size: 0.65rem; color: #444; letter-spacing: 0.3em; text-transform: uppercase; }
+
+  @media (max-width: 600px) {
+    nav button { padding: 0.8rem 1rem; font-size: 0.65rem; }
+    section { padding: 3rem 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<div id="hero">
+  <div class="particles" id="particles"></div>
+  <div class="title-wrap">
+    <div class="lights-strip" id="heroLights"></div>
+    <h1 class="main-title">STRANGER<br>THINGS</h1>
+    <p class="subtitle">The Upside Down Awaits</p>
+  </div>
+  <span class="scroll-hint">&#9660; explore &#9660;</span>
+</div>
+
+<nav>
+  <button class="active" onclick="show('characters', this)">Characters</button>
+  <button onclick="show('seasons', this)">Seasons</button>
+  <button onclick="show('monsters', this)">Monsters</button>
+  <button onclick="show('trivia', this)">Trivia</button>
+</nav>
+
+<section id="characters" class="visible">
+  <p class="section-label">Hawkins, Indiana</p>
+  <h2 class="section-heading">The Party &amp; Beyond</h2>
+  <div class="characters-grid" id="charGrid"></div>
+</section>
+
+<section id="seasons">
+  <p class="section-label">1983 &mdash; Present</p>
+  <h2 class="section-heading">Into the Unknown</h2>
+  <div class="seasons-list" id="seasonsList"></div>
+</section>
+
+<section id="monsters">
+  <p class="section-label">From the Upside Down</p>
+  <h2 class="section-heading">Creatures of Darkness</h2>
+  <div class="monsters-grid" id="monstersGrid"></div>
+</section>
+
+<section id="trivia">
+  <p class="section-label">Test Your Knowledge</p>
+  <h2 class="section-heading">Trivia Challenge</h2>
+  <div class="trivia-wrap">
+    <div class="trivia-score" id="scoreDisplay">Score: 0 / 0</div>
+    <div class="trivia-q" id="triviaBox"></div>
+    <button class="btn-next" id="nextBtn" onclick="nextQ()">Next Question &#9654;</button>
+    <button class="btn-restart" id="restartBtn" onclick="restartTrivia()">Play Again</button>
+  </div>
+</section>
+
+<footer>Stranger Things Fan App &mdash; For the love of Hawkins &mdash; Not affiliated with Netflix</footer>
+
+<script>
+const characters = [
+  { emoji:'👧', name:'Eleven', role:'The Psychic', bg:'#2d0a0a', bio:'A girl with telekinetic and psychic powers who escaped from Hawkins Lab. Her real name is Jane Hopper. She is the key to closing the Gate and defeating creatures of the Upside Down.' },
+  { emoji:'🧢', name:'Mike Wheeler', role:'The Heart', bg:'#0a1a2d', bio:'The passionate leader of the party who never gives up on his friends. He fell in love with Eleven the moment they met and has fought beside her ever since.' },
+  { emoji:'🎲', name:'Dustin Henderson', role:'The Brain', bg:'#0a2d1a', bio:'The wisecracking genius of the group. His scientific knowledge has saved the party more than once. He also befriended Dart — a baby Demogorgon he thought was a polliwog.' },
+  { emoji:'🏀', name:'Lucas Sinclair', role:'The Realist', bg:'#1a2d0a', bio:'The pragmatic skeptic who always questions the plan but is always there when it matters. He wields a slingshot with deadly accuracy and keeps the group grounded.' },
+  { emoji:'🌲', name:'Will Byers', role:'The Lost Boy', bg:'#0a0a2d', bio:'His disappearance into the Upside Down started everything. Will has a deep psychic connection to the shadow dimension and the Mind Flayer that he struggles to overcome.' },
+  { emoji:'🎸', name:'Max Mayfield', role:'The Rebel', bg:'#2d1a0a', bio:'The tough red-haired newcomer from California who becomes an essential member of the party. She\'s brave, resourceful, and Kate Bush\'s biggest fan when it matters most.' },
+  { emoji:'👮', name:'Jim Hopper', role:'The Chief', bg:'#1a0a0a', bio:'Hawkins\' chief of police and Eleven\'s adoptive father. Gruff but deeply caring, Hopper sacrifices everything to protect those he loves — and survived a Soviet gulag to prove it.' },
+  { emoji:'👩', name:'Joyce Byers', role:'The Mother', bg:'#1a0a1a', bio:'Will\'s fiercely determined mother who communicated with her son through Christmas lights. She kept believing when nobody else did, and uncovered a Soviet conspiracy.' },
+  { emoji:'💈', name:'Steve Harrington', role:'The Babysitter', bg:'#0a1a1a', bio:'Started as the popular jock but became one of the group\'s greatest protectors. Armed with a nail bat and an unlikely heart of gold. His hair is impeccable.' },
+  { emoji:'🔬', name:'Robin Buckley', role:'The Clever One', bg:'#0a1a0a', bio:'A witty sharp-tongued genius who cracked a Soviet code in hours. She and Steve form one of the show\'s best friendships, full of banter and genuine mutual respect.' },
+  { emoji:'🔥', name:'Billy Hargrove', role:'The Antagonist', bg:'#2d0a0a', bio:'Max\'s intimidating stepbrother who becomes the Mind Flayer\'s host in Season 3. Beneath the menace lies a tragic backstory of abuse and a longing for love.' },
+  { emoji:'🧙', name:'Eddie Munson', role:'The Dungeon Master', bg:'#1a0a2d', bio:'Season 4\'s beloved metalhead and D&D master who died a hero in the Upside Down while shredding Metallica\'s Master of Puppets on a haunted guitar.' },
+];
+
+const seasons = [
+  { num:'Season 01', title:'The Vanishing of Will Byers', year:'2016', desc:'When 12-year-old Will Byers vanishes, the town of Hawkins, Indiana is turned upside down. His friends discover Eleven, a girl with psychic powers. A creature called the Demogorgon stalks the town while Joyce communicates with Will through Christmas lights. The Gate — a portal to the Upside Down — is discovered.' },
+  { num:'Season 02', title:'The Mind Flayer', year:'2017', desc:'Will is rescued but something dark followed him home. A massive shadow creature — the Mind Flayer — reaches out from the Upside Down and possesses Will. Eleven, living in secret with Hopper, explores her past at Hawkins Lab. The Gate must be closed before the shadow monster can consume everything.' },
+  { num:'Season 03', title:'The Battle of Starcourt', year:'2019', desc:'It\'s 1985 and the Soviets are secretly building a machine under Starcourt Mall to reopen the Gate. The Mind Flayer builds a new flesh host. The gang fights on two fronts: a thrilling mall siege and a desperate Soviet lab infiltration. Hopper is lost — but not dead.' },
+  { num:'Season 04', title:'Vecna\'s Curse', year:'2022', desc:'The darkest season yet. Hawkins is terrorized by Vecna — revealed to be Henry Creel, the first child at Hawkins Lab and architect of the hive mind. Eleven must reclaim her powers. The gang splits across California, Hawkins, and Russia. The finale tears four massive Gates open under Hawkins.' },
+  { num:'Season 05', title:'The Final Chapter', year:'TBA', desc:'The final battle for Hawkins — and the world — is coming. The Upside Down threatens to consume everything. The full extent of Vecna\'s plan will be revealed, and the party must face their greatest challenge yet in what promises to be an epic conclusion to the saga.' },
+];
+
+const monsters = [
+  { icon:'🌹', name:'The Demogorgon', threat:'THREAT LEVEL: EXTREME', desc:'A bipedal predator from the Upside Down with a petal-like face lined with rows of teeth. It hunts by sensing blood and can phase between dimensions. Its arrival in Hawkins marks the beginning of everything.' },
+  { icon:'🕷️', name:'The Mind Flayer', threat:'THREAT LEVEL: APOCALYPTIC', desc:'An ancient shadow entity of colossal intelligence that controls a hive mind across the Upside Down. It possesses hosts and bends them to its will. Its ultimate goal: to consume all life in our dimension.' },
+  { icon:'🐍', name:'The Demodogs', threat:'THREAT LEVEL: HIGH', desc:'Pack-hunting creatures that are adolescent Demogorgons. They move fast, travel in swarms, and are utterly loyal to the Mind Flayer\'s hive mind. Dustin\'s pet Dart was one of these.' },
+  { icon:'🦇', name:'The Demobats', threat:'THREAT LEVEL: HIGH', desc:'Bat-like creatures that swarm in massive flocks in the Upside Down. They defend the Gate and Vecna\'s territory aggressively, capable of overwhelming humans in seconds with sheer numbers.' },
+  { icon:'🌑', name:'Vecna / Henry Creel', threat:'THREAT LEVEL: APOCALYPTIC', desc:'The true orchestrator of all evil. Henry Creel — aka One — created the hive mind, commands every creature, and has been manipulating events from the very beginning. The most terrifying villain of the series.' },
+  { icon:'🐾', name:'The Demogorgon Pack', threat:'THREAT LEVEL: EXTREME', desc:'Full-grown Demogorgons encountered in a Soviet prison in Season 4. They demonstrate the creatures\' raw pack-hunting instincts without hive mind control — primal, territorial, and lethal.' },
+];
+
+const trivia = [
+  { q:"What is Eleven's real name?", opts:["Sara","Jane","Ellie","Elle"], ans:1, exp:"Eleven's real name is Jane Hopper — born Jane Ives, later adopted by Chief Hopper." },
+  { q:"What do the kids call the parallel dimension?", opts:["Shadow Realm","The Dark Zone","The Upside Down","The Underneath"], ans:2, exp:"They call it 'The Upside Down' — a decayed mirror of Hawkins filled with toxic spores and darkness." },
+  { q:"What song does Max use to escape Vecna's curse in Season 4?", opts:["Eye of the Tiger","Running Up That Hill","Don't Stop Believin'","Material Girl"], ans:1, exp:"Kate Bush's 'Running Up That Hill' breaks Vecna's hold on Max — one of the show's most iconic moments." },
+  { q:"What board game do the kids use to describe their adventures?", opts:["Risk","Monopoly","Dungeons & Dragons","Chess"], ans:2, exp:"Dungeons & Dragons! They use D&D monster names like Demogorgon and Mind Flayer to describe creatures they encounter." },
+  { q:"What is the name of Dustin's pet baby Demogorgon?", opts:["Dexter","Dart","Spike","Shadow"], ans:1, exp:"Dustin named his pet Dart — short for D'Artagnan. He thought it was a polliwog before it started eating cats." },
+  { q:"What song does Eddie Munson play in the Upside Down in Season 4?", opts:["Enter Sandman","Highway to Hell","Master of Puppets","Paranoid"], ans:2, exp:"Eddie shreds Metallica's 'Master of Puppets' to distract the demobats — a legendary, heartbreaking scene." },
+  { q:"Where was Hopper imprisoned in Season 4?", opts:["A Hawkins bunker","A Soviet gulag in Kamchatka","The Upside Down","An Alaska military base"], ans:1, exp:"Hopper was secretly alive and imprisoned in a Soviet labor camp in Kamchatka, Russia." },
+  { q:"What is Henry Creel's experiment number at Hawkins Lab?", opts:["Zero","One","Two","Six"], ans:1, exp:"Henry Creel was designated 'One' — the first child experiment at Hawkins Lab and the origin of all evil." },
+];
+
+// Render characters
+const grid = document.getElementById('charGrid');
+characters.forEach(c => {
+  const card = document.createElement('div');
+  card.className = 'char-card';
+  card.innerHTML = `<div class="char-avatar" style="background:${c.bg}">${c.emoji}</div><div class="char-name">${c.name}</div><div class="char-role">${c.role}</div><div class="char-bio">${c.bio}</div>`;
+  card.onclick = () => card.classList.toggle('expanded');
+  grid.appendChild(card);
+});
+
+// Render seasons
+const sl = document.getElementById('seasonsList');
+seasons.forEach(s => {
+  const card = document.createElement('div');
+  card.className = 'season-card';
+  card.innerHTML = `<span class="season-arrow">&#9654;</span><div class="season-num">${s.num}</div><div class="season-title">${s.title}</div><div class="season-year">${s.year}</div><div class="season-desc">${s.desc}</div>`;
+  card.onclick = () => card.classList.toggle('open');
+  sl.appendChild(card);
+});
+
+// Render monsters
+const mg = document.getElementById('monstersGrid');
+monsters.forEach(m => {
+  const card = document.createElement('div');
+  card.className = 'monster-card';
+  card.innerHTML = `<div class="monster-icon">${m.icon}</div><div class="monster-name">${m.name}</div><div class="monster-threat">${m.threat}</div><div class="monster-desc">${m.desc}</div>`;
+  mg.appendChild(card);
+});
+
+// Trivia
+let qi = 0, score = 0, answered = false;
+const shuffled = [...trivia].sort(() => Math.random() - 0.5);
+
+function renderQ() {
+  answered = false;
+  const q = shuffled[qi];
+  document.getElementById('triviaBox').innerHTML = `
+    <div class="q-num">Question ${qi + 1} of ${shuffled.length}</div>
+    <div class="q-text">${q.q}</div>
+    <div class="options">${q.opts.map((o,i) => `<button class="option-btn" onclick="pick(${i})">${o}</button>`).join('')}</div>
+    <div class="trivia-feedback" id="feedback"></div>`;
+  document.getElementById('nextBtn').classList.remove('show');
+  document.getElementById('restartBtn').classList.remove('show');
+  updateScore();
+}
+
+function pick(i) {
+  if (answered) return;
+  answered = true;
+  const q = shuffled[qi];
+  document.querySelectorAll('.option-btn').forEach((b, idx) => {
+    b.disabled = true;
+    if (idx === q.ans) b.classList.add('correct');
+    else if (idx === i) b.classList.add('wrong');
+  });
+  if (i === q.ans) { score++; document.getElementById('feedback').textContent = '✓ Correct! ' + q.exp; }
+  else { document.getElementById('feedback').textContent = '✗ ' + q.exp; }
+  updateScore();
+  if (qi < shuffled.length - 1) document.getElementById('nextBtn').classList.add('show');
+  else document.getElementById('restartBtn').classList.add('show');
+}
+
+function nextQ() { qi++; renderQ(); }
+function restartTrivia() { qi = 0; score = 0; shuffled.sort(() => Math.random() - 0.5); renderQ(); }
+function updateScore() { document.getElementById('scoreDisplay').textContent = `Score: ${score} / ${qi + (answered ? 1 : 0)}`; }
+renderQ();
+
+// Nav
+function show(id, btn) {
+  document.querySelectorAll('section').forEach(s => s.classList.remove('visible'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('visible');
+  btn.classList.add('active');
+}
+
+// Particles
+const pc = document.getElementById('particles');
+for (let i = 0; i < 40; i++) {
+  const p = document.createElement('div');
+  p.className = 'particle';
+  const size = Math.random() * 4 + 1;
+  p.style.cssText = `width:${size}px;height:${size}px;left:${Math.random()*100}%;animation-duration:${Math.random()*8+5}s;animation-delay:${Math.random()*8}s;`;
+  pc.appendChild(p);
+}
+
+// Lights
+const colors = ['#e74c3c','#f39c12','#2ecc71','#3498db','#9b59b6','#e8c97a','#1abc9c','#e67e22'];
+const hl = document.getElementById('heroLights');
+for (let i = 0; i < 24; i++) {
+  const b = document.createElement('div');
+  b.className = 'bulb';
+  const c = colors[i % colors.length];
+  b.style.setProperty('--c', c);
+  b.style.background = c;
+  b.style.setProperty('--dur', (Math.random()*2+0.8)+'s');
+  b.style.setProperty('--delay', (Math.random()*2)+'s');
+  hl.appendChild(b);
+}
+</script>
+</body>
+</html>v
